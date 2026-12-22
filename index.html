@@ -606,6 +606,13 @@ kbd { border: 1px solid #547383; border-radius: 5px; color: #e7fcff; padding: 1p
 
 @media(min-width:360px) and (max-width:740px){#startOverlay .route{grid-template-columns:repeat(3,minmax(0,1fr));}}
 
+
+.lantern-route.route-stop{background:linear-gradient(120deg,#633351,#392856)}
+.lantern-route .route-orb{background:#ffca85;color:#692e50}
+.prism-route.route-stop{background:linear-gradient(120deg,#273e79,#3d316a)}
+.prism-route .route-orb{background:#97e4f8;color:#23346c}
+.lantern-stage .stage{border-color:#eead8b}
+.prism-stage .stage{border-color:#97e0fc}
 </style>
 </head>
 <body>
@@ -697,6 +704,8 @@ kbd { border: 1px solid #547383; border-radius: 5px; color: #e7fcff; padding: 1p
                     <button class="route-stop rift-route" type="button" data-level="9"><span class="route-orb" aria-hidden="true">◌</span><span><strong>星環裂谷</strong><small>5 秒護罩・隕石跳點</small></span></button>
                     <button class="route-stop mush-route" type="button" data-level="10"><span class="route-orb" aria-hidden="true">✿</span><span><strong>時光菇林</strong><small>高低平台・彈跳菇山徑</small></span></button>
                     <button class="route-stop skate-route" type="button" data-level="11"><span class="route-orb" aria-hidden="true">➟</span><span><strong>週末滑板巡遊</strong><small>坡道滑行・收集貼紙</small></span></button>
+                    <button class="route-stop lantern-route" type="button" data-level="12"><span class="route-orb" aria-hidden="true">✦</span><span><strong>13. 星燈夜市</strong><small>跳移動燈橋・閃搖擺風燈</small></span></button>
+                    <button class="route-stop prism-route" type="button" data-level="13"><span class="route-orb" aria-hidden="true">◇</span><span><strong>14. 虹光飛艇港</strong><small>抓準時機・跳上移動飛艇</small></span></button>
                 </div>
             </div>
         </section>
@@ -1706,6 +1715,226 @@ function drawSkateStage(level){
   ctx.restore();
 }
 
+const BONUS_DIALOGUES = [["David: __________\nAmy: I go to bed at nine thirty.",["Where are you from, Amy?","What do you do in your free time?","What time do you go to bed?"],2,"答句給的是上床時間 nine thirty，所以用 What time 詢問。","What ______ do you go to bed?",["day","time","place"],1],["Kevin: __________\nLucy: No, she doesn't. She reads comic books.",["What does Mia do in her free time?","Does Mia play the piano in her free time?","Does Mia read comic books in her free time?"],1,"No, she doesn't. 回答的是 Does 問句；她讀漫畫，所以否定的是彈鋼琴。","A: Does Mia play the piano?\nB: No, she ______.",["isn't","don't","doesn't"],2],["Ben: What do you do after school?\nMia: __________",["We're going home now.","I go to school by bus.","I usually do my homework and walk my dog."],2,"問的是放學後平常做什麼，usually 指習慣，不是正在做的事。","I usually ______ my dog after school.",["walks","walk","walking"],1],["Sam: __________\nTina: Yes, he does.",["Does Leo go to school by bike?","Is Leo from Japan?","How does Leo go to school?"],0,"Yes, he does. 要對應 Does 開頭的是非問句。","______ Leo go to school by bike?",["Is","Do","Does"],2],["Grace: What do you have for lunch?\nEric: __________",["I usually have some noodles and soup.","I have lunch at twelve o'clock.","I like to play basketball with my brother."],0,"What do you have for lunch? 問午餐吃什麼，不是幾點吃。","What do you have ______ dinner?",["at","for","on"],1],["Peter: Whose Christmas cards are these?\nNina: __________",["We are writing Christmas cards.","They're my sister's cards.","They're from the UK."],1,"Whose 問物品屬於誰；cards 是複數，所以用 They're，再用 my sister's 表示所有者。","Whose Christmas cards ______ these?",["are","is","does"],0],["Ryan: What do you do on Christmas Eve?\nKelly: __________",["We usually decorate the Christmas tree and wrap gifts.","We're from Taipei, Taiwan.","We usually count down the last ten seconds on New Year's Eve."],0,"Christmas Eve 是平安夜；倒數跨年是 New Year's Eve 的活動。","We decorate the Christmas tree on ______.",["Thanksgiving Day","Christmas Eve","New Year's Eve"],1],["Jenny: What time does your brother get up?\nAlex: __________",["He goes to school on foot.","He gets up at six forty.","He has bread and milk for breakfast."],1,"What time 問時間；six forty 是哥哥起床的時間。","My brother ______ up at six forty.",["get","getting","gets"],2],["Chloe: __________\nJason: Yes, he does. He goes swimming every Saturday.",["What does Tony do in his free time?","Does Tony play soccer in his free time?","Does Tony go swimming in his free time?"],2,"Yes, he does. 對應 Does 問句，goes swimming 則告訴我們是游泳。","Tony ______ swimming every Saturday.",["go","goes","going"],1],["Lily: __________\nOwen: She usually has a sandwich and some juice.",["What time does Anna have breakfast?","What does Anna have for breakfast?","Does Anna make sandwiches in her free time?"],1,"答句告訴你早餐吃什麼，不是用餐時間。does 後面用原形 have。","What does Anna ______ for breakfast?",["has","having","have"],2],["Nick: How does your mom go to work?\nZoe: __________",["She goes to work at eight o'clock.","She usually watches TV after dinner.","She goes to work by MRT."],2,"How 在這裡問交通方式，by MRT 表示搭捷運。","My mom goes to work ______ MRT.",["by","at","on"],0],["Max: __________\nEva: It's my dad's scarf.",["Whose scarf is this?","Whose scarves are these?","Where is your dad's scarf?"],0,"It's 和 scarf 都指單數；my dad's 說明圍巾是爸爸的。","Whose scarf ______ this?",["do","are","is"],2],["Ruby: __________\nLeo: We usually have turkey and pumpkin pie together.",["What do you do on New Year's Eve?","What do you do on Thanksgiving Day?","Where are you from?"],1,"Turkey 和 pumpkin pie 是感恩節的典型餐點。","We usually have turkey and pumpkin pie on ______.",["Thanksgiving Day","New Year's Eve","Christmas Eve"],0],["Hank: __________\nDora: No, they don't. They go to school on foot.",["Do Sam and Tim go to school by car?","Do Sam and Tim walk to school?","Are Sam and Tim going to school?"],0,"On foot 就是 walk；No, they don't. 否定的是搭車，而不是走路。","They walk to school. = They go to school ______.",["by car","on foot","by MRT"],1],["Tina: What does your sister do in her free time?\nAndy: __________",["Yes, she listens to music.","She's listening to music right now.","She usually draws pictures and listens to music."],2,"問的是平常的休閒活動，不是正在做的事；usually 提示用現在簡單式。","My sister usually ______ pictures in her free time.",["draw","drawing","draws"],2],["Paul: Where is your new classmate from?\nSara: __________",["He's wrapping a Christmas gift.","He's from Canada.","He gets up at seven o'clock."],1,"Where is ... from? 問來自哪裡；Canada 是地點。","Where ______ your new classmate from?",["is","does","do"],0]];
+const BONUS_PALETTE=['#ffb67a','#ff759e','#ffe99b','#bd97ff','#75eecc','#77c9ff'];
+function bonusBank(start) {
+    return formatFixedQuestions(BONUS_DIALOGUES.slice(start,start+8).map(([question,options,key,explain,practice,po,pk])=>({
+        question,options,answer:options[key],explain,
+        reviewVariant:clozeReview(practice,po[pk],po,explain)
+    })));
+}
+function bonusLantern(x,y,s,color,t,lit=true) {
+    ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.rotate(Math.sin(t)*.12);
+    if(lit){oval(ctx,color+'12',0,0,26,24);oval(ctx,color+'24',0,0,19,18);}
+    const silk=ctx.createLinearGradient(-12,0,12,0);
+    silk.addColorStop(0,lit?color:'#85486f');silk.addColorStop(.48,lit?'#fff1b9':'#d2838b');silk.addColorStop(1,lit?color:'#85486f');
+    oval(ctx,silk,0,0,12,14);
+    ctx.strokeStyle=lit?'#a05a697a':'#512d57';ctx.lineWidth=.8;
+    for(const i of [-6,0,6]) {ctx.beginPath();ctx.moveTo(i*.4,-12);ctx.quadraticCurveTo(i*1.9,0,i*.4,12);ctx.stroke();}
+    box(ctx,'#633a58',-6,-15,12,3,1);box(ctx,'#6d3e60',-6,12,12,3,1);
+    box(ctx,lit?'#ffda87':'#986580',-1,15,2,8,1);
+    ctx.restore();
+}
+function bonusAirship(x,y,s,color,t,near=false) {
+    ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.rotate(Math.sin(t*.016+y)*.045);
+    const grad=ctx.createLinearGradient(0,-20,0,18);
+    grad.addColorStop(0,'#f4f3ff');grad.addColorStop(.30,color);grad.addColorStop(1,'#5d568a');
+    oval(ctx,grad,0,0,45,19);
+    shape(ctx,color,[[-32,-8],[-53,-22],[-49,-6],[-39,0]]);
+    ctx.strokeStyle='#fff8e2a3';ctx.lineWidth=1;
+    for(const f of [-1,1]){ctx.beginPath();ctx.moveTo(-41,0);ctx.quadraticCurveTo(0,f*23,41,0);ctx.stroke();}
+    box(ctx,'#554776',-14,15,32,11,4); box(ctx,'#ffc883',-8,18,18,3,1);
+    if(near){sparkle(ctx,'#fff6cf',39,0,4);ctx.strokeStyle='#ffefbcab';ctx.beginPath();ctx.moveTo(-53,17);ctx.lineTo(-72,17);ctx.stroke();}
+    ctx.restore();
+}
+function bonusBackdrop(ld) {
+    const prism=ld.theme.bonus==='prism', cam=state.cameraX,t=artTime(), w=viewW, h=WORLD_H;
+    const g=ctx.createLinearGradient(0,0,0,h);
+    (prism?['#131a4d','#314279','#6260a6','#eca5a2']:['#291945','#633363','#ad577a','#f9af83']).forEach((c,i)=>g.addColorStop(i/3,c));
+    ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+    const sunX=w*.72-cam*.018, sunY=prism?114:115;
+    const aura=ctx.createRadialGradient(sunX,sunY,12,sunX,sunY,139);
+    aura.addColorStop(0,prism?'#b5eeff94':'#ffcc8ba8');aura.addColorStop(1,'#ffffff00');
+    oval(ctx,aura,sunX,sunY,139,139);oval(ctx,prism?'#e0f7ff':'#ffe0a9',sunX,sunY,31,31);
+    for(let i=0;i<36;i++){
+        const x=wrap(noise(i+411)*(w+150)-cam*.06,w+150)-75;
+        const y=18+noise(i+440)*180;
+        sparkle(ctx,i%4?'#f7e4ff80':'#fff4bb',x,y,1.15+(i%5===0?1.85:0)+Math.sin(t*.045+i)*.4);
+    }
+    if(prism){
+        for(let band=0;band<4;band++){
+            ctx.beginPath();
+            for(let x=-6;x<=w+15;x+=13){
+                const y=90+band*21+Math.sin(x*.009+t*.012+band*.7-cam*.0006)*(21+band*4)+Math.cos(x*.016-t*.009+band)*12;
+                if(x===-6)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+            }
+            ctx.strokeStyle=['#75eece38','#ad9def46','#79c8ff40','#fb91c338'][band];ctx.lineWidth=12-band*1.8;ctx.stroke();
+        }
+    }
+    for(let layer=0;layer<3;layer++){
+        const width=prism?105-layer*12:104-layer*14,offset=cam*(.12+layer*.15);
+        const c=(prism?['#675e9a','#4d4a84','#3d4070']:['#9d628e','#754b77','#533e68'])[layer];
+        const ps=[[0,h]];
+        for(let i=Math.floor(offset/width)-2;i<Math.ceil((offset+w)/width)+2;i++){
+            const x=i*width-offset, top=229+layer*43-noise(i+layer*99+5)*61;
+            ps.push([x,top+30],[x+width*.43,top],[x+width*.74,top+24],[x+width,top+42]);
+        }
+        ps.push([w,h]);shape(ctx,c,ps);
+    }
+    for(let i=0;i<9;i++){
+        const span=w+295,x=wrap(i*span/9 + t*(.45+i%3*.16)-cam*.23,span)-142;
+        const y=173+noise(i+40)*155, color=BONUS_PALETTE[i%6];
+        if(prism){
+            if(i%2===0)bonusAirship(x,y,.43+(i%3)*.12,color,t);
+            else {oval(ctx,'#e3cefd33',x,y,72,10);oval(ctx,'#fdf0ff32',x-20,y-4,43,8);}
+        } else {
+            bonusLantern(x,y-wrap(t*.27+i*17,115),.33+noise(i+29)*.37,color,t*.027+i);
+        }
+    }
+    if(!prism){
+        const offset=cam*.34;
+        for(let i=Math.floor(offset/43)-1;i<(offset+w)/43+1;i++){
+            const x=i*43-offset,y=339-noise(i+59)*51;
+            box(ctx,'#3f315a',x+2,y+19,35,101,1);
+            shape(ctx,'#57385c',[[x-5,y+23],[x+20,y],[x+43,y+23]]);
+            for(const v of [11,24])box(ctx,noise(i+v)>.17?'#f4bd8d92':'#75577a',x+v,y+29,5,9,1);
+        }
+    }
+}
+function bonusMarket(g,near,far,level) {
+    const t=artTime(), y=g.y;
+    for(let k=Math.max(0,Math.floor((near-g.x)/108)-1);g.x+k*108<Math.min(far,g.x+g.w-52);k++){
+        const x=g.x+k*108+44,c=BONUS_PALETTE[(k+Math.round(g.x/23))%6];
+        const tall=k%3===1, wall=tall?51:41,b=y-wall;
+        ctx.save();ctx.globalAlpha=.88;
+        box(ctx,'#633d65',x-32,b,64,wall,4);
+        box(ctx,'#bd775d',x-26,b+12,52,wall-12,2);
+        box(ctx,'#563756',x-22,b+18,44,25,3);
+        for(let i=0;i<5;i++){
+            const l=x-39+i*15.5;
+            shape(ctx,i%2?'#ffe1b1':c,[[l,b+13],[l+9,b-16],[l+23,b-16],[l+15.7,b+13]]);
+        }
+        box(ctx,'#ffe0a3',x-29,y-7,59,5,2);
+        for(let i=0;i<3;i++)oval(ctx,BONUS_PALETTE[(i+k)%6],x-14+i*14,y-14,4,5);
+        ctx.strokeStyle='#efc491ac';ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(x-37,b+10);ctx.quadraticCurveTo(x,b+27,x+38,b+10);ctx.stroke();
+        for(const dx of [-29,29])bonusLantern(x+dx,b+21,.43,c,t*.035+k+dx);
+        ctx.restore();
+    }
+    for(const b of level.qBlocks){
+        if(!b.answered||b.x<near-35||b.x>far+35||b.x<g.x||b.x>g.x+g.w)continue;
+        const age=Math.min(125,Math.max(0,t-(b.sceneryFrame??t)));
+        const c=BONUS_PALETTE[b.id%6],x=b.x+22,y=b.y-27-age*.73;
+        bonusLantern(x+Math.sin(t*.027+b.id)*10,y,.8,c,t*.037+b.id);
+        if(age<86)for(let n=0;n<6;n++)
+            sparkle(ctx,c,x+Math.cos(n+age*.035)*(12+age*.14),y+Math.sin(n*2.4)*13,2.4);
+    }
+}
+function bonusPrismDeck(level,d) {
+    const {x,y,w,id,locked}=d,t=artTime(),col=BONUS_PALETTE[id%6], center=x+w/2;
+    const ready=level.jumpTarget===d;
+    ctx.save();ctx.globalAlpha=locked?.43:1;
+    const steel=ctx.createLinearGradient(0,y,0,y+59);
+    steel.addColorStop(0,'#d4d8ff');steel.addColorStop(.14,col);steel.addColorStop(.48,'#485583');steel.addColorStop(1,'#2b2d59');
+    shape(ctx,steel,[[x,y],[x+w,y],[x+w-10,y+26],[x+w-42,y+48],[x+42,y+48],[x+10,y+26]]);
+    box(ctx,ready?'#fff9b2':col,x,y-1,w,5,2);
+    box(ctx,'#2e2c5e',center-21,y+11,42,23,7);
+    ctx.textAlign='center';ctx.fillStyle='#fff4cb';ctx.font='bold 12px system-ui';ctx.fillText(d.portal?'ARR':String(id+1).padStart(2,'0'),center,y+27);
+    for(const dx of [21,w-21]){
+        box(ctx,'#7f99c7',x+dx-11,y+32,22,11,4);
+        const gy=y+46+Math.sin(t*.11+dx)*3;
+        oval(ctx,col+'32',x+dx,gy+6,11,14);oval(ctx,col,x+dx,gy,4,6);
+        if(!locked){
+            ctx.strokeStyle='#d6ffff9a';ctx.lineWidth=2;
+            ctx.beginPath();ctx.moveTo(x+dx,gy+4);ctx.lineTo(x+dx,gy+10);ctx.stroke();
+        }
+    }
+    if(ready)for(const dx of [8,w-8])sparkle(ctx,'#fff9bc',x+dx,y-4,6);
+    ctx.restore();
+}
+
+function lanternRig(level){
+    const decks=[];
+    for(let i=0;i<level.groundSegments.length-1;i++){
+        const a=level.groundSegments[i],b=level.groundSegments[i+1],left=a.x+a.w,right=b.x;
+        if(right-left<170)continue;
+        const gap={left,right,mid:(left+right)/2,n:decks.length};
+        // The last platform has more sway, but never leaves safe jumping range.
+        gap.deck={x:gap.mid-29,y:GROUND_Y-26,w:58,h:14,lanternLift:true};
+        level.platforms.push(gap.deck);decks.push(gap);
+    }
+    level.lanternRun={decks,tick:0,hit:0,checkpoint:null,lastGuide:'',finale:null};
+}
+function lanternPose(g,t){
+    const a=t*.024+g.n*1.31;
+    return {x:g.mid-29+Math.sin(a)*(14+3*g.n),
+            y:GROUND_Y-26+Math.sin(a*.86+g.n)*19,
+            sx:g.mid+Math.sin(t*.032+g.n*1.2)*53,
+            sy:GROUND_Y-125+Math.cos(t*.032+g.n*1.2)*46,
+            angle:Math.sin(t*.032+g.n*1.2)*.34};
+}
+function lanternStep(level){
+    const run=level.lanternRun;
+    const feet=player.y+player.h,px=player.x+player.w/2,py=player.y+player.h*.48;
+    run.tick++;if(run.hit>0)run.hit--;
+    let closest=null;
+    for(const g of run.decks){
+        const d=g.deck, support=player.grounded&&Math.abs(feet-d.y)<.01&&player.x+player.w>d.x&&player.x<d.x+d.w;
+        const p=lanternPose(g,run.tick);
+        if(support){player.x+=p.x-d.x;player.y+=p.y-d.y;}
+        d.x=p.x;d.y=p.y;
+        if(px>g.left-106&&px<g.right+28)closest=g;
+        if(!player.grounded&&!run.hit&&Math.abs(px-p.sx)<24&&Math.abs(py-p.sy)<25){
+            run.hit=24;
+            player.vy=Math.max(player.vy,1);
+            addParticles(p.sx,p.sy,'#ffe1a1',10);
+            addPopup(p.sx,p.sy-20,'風燈擦身！','#fff1b8');sfx.bump();
+        }
+    }
+    const guide=byId('cloudGuide'),b=level.qBlocks.find(q=>!q.answered);
+    const str=closest?'跳上移動燈橋，再跳到對岸。留意上方搖擺的風燈！':
+        !b?'八盞星燈已點亮，跳過最後燈橋，走進傳送門！':
+        run.checkpoint?'掉下去會回到最近點亮的燈台，不必重答。':'走向問號燈台，起跳碰觸就能答題。';
+    if(str!==run.lastGuide){guide.textContent=str;run.lastGuide=str;}
+}
+function lanternDrawBridge(p,t){
+    const x=p.x,y=p.y,c='#ffe09a';
+    box(ctx,'#682d5f',x-1,y+1,p.w+2,15,5);
+    box(ctx,'#ffa780',x,y,p.w,10,4);
+    box(ctx,'#fff1a5',x+3,y,p.w-6,3,1);
+    for(const a of [x+7,x+p.w-7]){
+        box(ctx,'#f5ad93',a-1,y+8,2,15,1);
+        bonusLantern(a,y+23,.42,c,t*.035);
+    }
+    for(let i=0;i<4;i++)oval(ctx,'#eaa6b759',x+11+i*12,y+37+(i%2)*5,4,2);
+}
+function lanternDrawRig(level,near,far){
+    const run=level.lanternRun,t=reducedMotion.matches?0:run.tick;
+    for(const g of run.decks){
+        if(g.right<near||g.left>far)continue;
+        const p=lanternPose(g,run.tick),anchorY=GROUND_Y-208;
+        for(const [x,sign] of [[g.left-12,1],[g.right+12,-1]]){
+            box(ctx,'#713853',x-3,GROUND_Y-41,6,41,2);
+            shape(ctx,'#ffdf97',[[x-sign*5,GROUND_Y-44],[x+sign*12,GROUND_Y-37],[x-sign*5,GROUND_Y-30]]);
+        }
+        ctx.strokeStyle='#ffcf958b';ctx.lineWidth=1.35;ctx.setLineDash([4,7]);
+        ctx.beginPath();ctx.moveTo(g.mid,anchorY);ctx.lineTo(p.sx,p.sy-11);ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath();ctx.strokeStyle='#ffbc753b';ctx.lineWidth=2;
+        ctx.ellipse(g.mid,GROUND_Y-125,54,47,0,0,Math.PI*2);ctx.stroke();
+        bonusLantern(p.sx,p.sy,1.10,'#ff9d71',p.angle*4);
+        sparkle(ctx,'#ffdf9c',g.mid,anchorY,3.5);
+    }
+    if(run.finale!==null&&!reducedMotion.matches){
+        const age=t-run.finale;
+        if(age>=0&&age<145)for(let i=0;i<8;i++){
+            const x=level.portal.x-92+i*29+Math.sin(age*.025+i)*18;
+            const y=GROUND_Y-60-age*(1.1+(i%3)*.26)-20*(i%2);
+            if(x>=near&&x<=far)bonusLantern(x,y,.63,BONUS_PALETTE[i%6],t*.023+i);
+        }
+    }
+}
+
 const LEVEL_THEMES = [
     {
         name: '機關森林', title: '單字挑戰', accent: '#a5fbd1',
@@ -1758,7 +1987,13 @@ const LEVEL_THEMES = [
         guardianSkin: 'rift', landingColor: '#ffcde7', landingTexture: 'spark', generator: generateRiftQuestions
     },
     { name:'時光菇林', title:'Unit 4 日常作息文法', accent:'#f4ce9e', mushroomRoute:true, generator:generateMushroomQuestions },
-    { name:'週末滑板巡遊', title:'休閒活動與日常對話', accent:'#ffc58e', skateRoute:true, generator:generateSkateQuestions }
+    { name:'週末滑板巡遊', title:'休閒活動與日常對話', accent:'#ffc58e', skateRoute:true, generator:generateSkateQuestions },
+    { name:'星燈夜市', title:'讀一讀，選出正確答案｜第 1～8 題', accent:'#ffd096', bonus:'lantern',
+      turf:'#f3aaa0', rim:'#ca807e', rock:'#765071', darkRock:'#442d59', landingColor:'#ffe5a3', landingTexture:'spark',
+      generator:()=>bonusBank(0) },
+    { name:'虹光飛艇港', title:'讀一讀，選出正確答案｜第 9～16 題', accent:'#a4ecff', bonus:'prism', cloudRoute:true,
+      turf:'#92e1ed', rim:'#605aac', rock:'#594e91', darkRock:'#312e64', landingColor:'#b0eeff', landingTexture:'spark',
+      generator:()=>bonusBank(8) }
 ];
 
 const ZONE_ROUTES = [
@@ -1767,7 +2002,10 @@ const ZONE_ROUTES = [
     { widths: [335, 300, 340, 300, 385, 315, 305, 340], gaps: [0, 93, 0, 102, 0, 106, 0, 108], heights: [112, 110, 123, 108, 120, 114, 124, 108] },
     { widths: [305, 365, 320, 355, 300, 350, 330, 345], gaps: [0, 0, 88, 0, 96, 87, 0, 102], heights: [101, 116, 108, 122, 110, 118, 112, 123] },
     { widths: [295, 335, 325, 330, 350, 340, 315, 330], gaps: [0, 75, 0, 92, 84, 0, 95, 88], heights: [100, 109, 111, 120, 103, 113, 117, 109], floats: true, finalGap: 98 },
-    { widths: [335, 332, 340, 348, 320, 340, 325, 338], gaps: [0, 0, 82, 0, 96, 0, 88, 93], heights: [101, 111, 104, 118, 107, 114, 106, 116], finalGap: 102 }
+    { widths: [335, 332, 340, 348, 320, 340, 325, 338], gaps: [0, 0, 82, 0, 96, 0, 88, 93], heights: [101, 111, 104, 118, 107, 114, 106, 116], finalGap: 102 },
+    undefined,undefined,undefined,undefined,undefined,undefined,
+    {widths:[294,297,308,303,310,288,310,326],gaps:[0,72,68,237,68,246,72,252],
+     heights:[91,104,94,106,96,102,94,107],finalGap:258}
 ];
 
 function emptyLevelStats() {
@@ -1842,6 +2080,7 @@ function buildLevelData(levelIndex) {
     const guardian = createGuardian();
     const feedback = createFeedbackEffects();
     const level = { theme, levelIndex, worldWidth: cursor, groundSegments, platforms, qBlocks, coins, portal, guardian, feedback, unlockFrame: null, totalQuestions: questions.length };
+    if(theme.bonus==='lantern')lanternRig(level);
     if (route.floats) {
         const residents = [...platforms, ...qBlocks, ...coins, portal];
         level.islandTick = 0;
@@ -2475,6 +2714,7 @@ function atCloudHem(cloud){
 }
 
 function drawBackground(ld) {
+    if(ld.theme.bonus){bonusBackdrop(ld);return;}
     if(state.mode!=='start' && atlasCfg[ld.levelIndex]){atSky(ld); return;}
     if(ld.levelIndex===1){canyonSky(ld);return;}
     if (ld.rift) {
@@ -2795,7 +3035,7 @@ function drawWorld(ld) {
     for (const g of ld.groundSegments) {
         if (g.x > far || g.x + g.w < near) continue;
         if (ld.clouds) {
-            drawCloudDeck(ld, g);
+            if(theme.bonus==='prism')bonusPrismDeck(ld,g);else drawCloudDeck(ld, g);
             continue;
         } else if (ld.rift) {
             drawRiftIsland(g, near, far);
@@ -2803,6 +3043,8 @@ function drawWorld(ld) {
         } else if(levelIndex===1){
             canyonIslandArt(g,near,far);
             continue;
+        } else if(theme.bonus==='lantern'){
+            bonusMarket(g,near,far,ld);
         } else if (theme.winter) {
             drawWinterVillage(g, near, far);
         } else if(atlasCfg[levelIndex]){
@@ -2816,12 +3058,14 @@ function drawWorld(ld) {
         drawIsland(g.x, g.y, g.w, 112, theme);
         if(theme.winter)atFrost(g,near,far);
     }
+    if(ld.lanternRun)lanternDrawRig(ld,near,far);
     if (ld.rift) drawRiftRoute(ld, near, far);
     else if(levelIndex===1)drawQuartzAltar(ld,near,far);
-    else if (!ld.clouds) drawSceneryLights(ld, near, far);
+    else if (!ld.clouds && !theme.bonus) drawSceneryLights(ld, near, far);
     for (const p of ld.platforms) {
         if (p.x > far || p.x + p.w < near) continue;
-        drawIsland(p.x, p.y, p.w, 31, theme);
+        if(p.lanternLift)lanternDrawBridge(p,reducedMotion.matches?0:ld.lanternRun.tick);
+        else drawIsland(p.x, p.y, p.w, 31, theme);
     }
     for (const c of ld.coins) {
         if (c.collected || c.cloud?.locked || c.x < near || c.x > far) continue;
@@ -2846,7 +3090,7 @@ function drawWorld(ld) {
             ctx.fillStyle = '#fff5c4';
             ctx.textAlign = 'center';
             ctx.font = '850 11px system-ui, sans-serif';
-            ctx.fillText(theme.winter ? '↑ 點亮提燈' : '↑ 跳向信標', x, y - 37);
+            ctx.fillText(theme.winter || theme.bonus==='lantern' ? '↑ 點亮提燈' : '↑ 跳向信標', x, y - 37);
         }
     }
     if (ld.portal.x >= near && ld.portal.x <= far) drawPortal(ld);
@@ -3070,8 +3314,10 @@ const CLOUD_SPEED = .021;
 const CLOUD_HEIGHTS = [328, 319, 312, 327, 317, 331, 318, 326, 319];
 
 function buildCloudLevel(levelIndex, theme, questions) {
-    const clouds = CLOUD_HEIGHTS.map((baseY, id) => ({
-        id, baseX: 92 + id * CLOUD_SPACING, baseY, x: 0, y: 0, w: CLOUD_WIDTH, h: 27,
+    const prism=theme.bonus==='prism';
+    const heights=prism?[328,305,320,288,313,277,307,287,316]:CLOUD_HEIGHTS;
+    const clouds = heights.map((baseY, id) => ({
+        id, baseX: 92 + id * (prism?389:CLOUD_SPACING), baseY, sway:prism?60:CLOUD_SWAY, x: 0, y: 0, w: CLOUD_WIDTH, h: 27,
         locked: id !== 0, block: null, coins: [], portal: null
     }));
     const qBlocks = questions.map((question, id) => {
@@ -3100,7 +3346,7 @@ function buildCloudLevel(levelIndex, theme, questions) {
 }
 
 function cloudX(cloud, tick) {
-    return cloud.baseX + CLOUD_SWAY * Math.sin(tick * CLOUD_SPEED) * (cloud.id % 2 ? -1 : 1);
+    return cloud.baseX + (cloud.sway ?? CLOUD_SWAY) * Math.sin(tick * CLOUD_SPEED) * (cloud.id % 2 ? -1 : 1);
 }
 
 function cloudY(cloud, tick) {
@@ -3184,6 +3430,7 @@ function updateCloudGuide(level, standing) {
     } else if (!standing && level.jumpTarget) {
         text = '對準亮起的雲朵落地';
     }
+    if(level.theme.bonus==='prism')text=text.replace('落到雲上，答題點亮下一朵雲','登上飛艇，答題啟動下一艘').replaceAll('下一朵雲','下一艘飛艇').replaceAll('雲朵','飛艇').replace('走向傳送門，挑戰雲海守護者','走到終點飛艇上的傳送門');
     if (guide.textContent !== text) guide.textContent = text;
     guide.classList.toggle('jump-ready', ready);
     if (standing) level.jumpTarget = ready ? next : null;
@@ -6588,6 +6835,7 @@ function makeReviewVariant(levelIndex, block) {
             explain: original.explain
         };
     }
+    if (LEVEL_THEMES[levelIndex].bonus) return original.reviewVariant;
     if (levelIndex === 1) return original.reviewVariant;
     if(LEVEL_THEMES[levelIndex].skateRoute){
         const [q,a,other]=SKATE_REVIEW[block.id];
@@ -7447,8 +7695,9 @@ function resetPlayerPosition() {
     feedback.poseFrame = -Infinity;
     feedback.landing = null;
     const level = state.levelData;
-    const spawn = level.tide ? tideRiderPosition(level)
-        : level.clouds ? cloudCheckpoint(level) : level.rift ? riftCheckpoint(level) : { x: 70, y: level.groundSegments[0].y };
+    const spawn = level.lanternRun?.checkpoint ?? (level.tide ? tideRiderPosition(level)
+        : level.clouds ? cloudCheckpoint(level) : level.rift ? riftCheckpoint(level) : { x: 70, y: level.groundSegments[0].y });
+    if(level.lanternRun)level.lanternRun.hit=0;
     player.x = spawn.x;
     player.y = spawn.y - player.h;
     player.vx = 0;
@@ -7456,7 +7705,7 @@ function resetPlayerPosition() {
     player.grounded = true;
     player.coyoteTimer = 0;
     player.facing = 1;
-    state.cameraX = level.tide ? tideCamera(level)
+    state.cameraX = level.lanternRun?.checkpoint ? Math.max(0,Math.min(player.x-viewW*.35,level.worldWidth-viewW)) : level.tide ? tideCamera(level)
         : level.rift ? riftCamera(level)
         : level.clouds ? Math.max(0, Math.min(player.x - viewW * .35, level.worldWidth - viewW)) : 0;
 }
@@ -7514,6 +7763,7 @@ function updateGame() {
         return;
     }
     if (ld.clouds) advanceClouds(ld);
+    if(ld.lanternRun)lanternStep(ld);
     const solids = ld.clouds ? ld.clouds.filter(cloud => !cloud.locked) : [...ld.groundSegments, ...ld.platforms, ...ld.qBlocks];
     if (ld.floatingIslands) advanceFloatingIslands(ld, solids);
 
@@ -7532,6 +7782,8 @@ function updateGame() {
         player.vx *= 0.72;
         if (Math.abs(player.vx) < 0.2) player.vx = 0;
     }
+
+    if(ld.lanternRun?.hit>7)player.vx-=1.55*(ld.lanternRun.hit-7)/17;
 
     // Coyote time for forgiving jumps near valley edges
     if (player.grounded) {
@@ -7673,7 +7925,8 @@ function updateGame() {
             }
         } else if (!portal.reached) {
             portal.reached = true;
-            openGuardian();
+            if(ld.theme.bonus)triggerLevelClear();
+            else openGuardian();
             return;
         }
     }
@@ -8006,7 +8259,8 @@ function setScreen(mode, focus) {
     byId('levelSummaryOverlay').classList.toggle('hidden', mode !== 'summary');
     byId('finalSummaryOverlay').classList.toggle('hidden', mode !== 'final');
     tracker.classList.toggle('hidden', mode !== 'playing');
-    byId('cloudGuide').hidden = mode !== 'playing' || !state.levelData.clouds;
+    byId('cloudGuide').hidden = mode !== 'playing' || !(state.levelData.clouds || state.levelData.lanternRun);
+    if(state.levelData.lanternRun && mode==='playing'){state.levelData.lanternRun.lastGuide='';byId('cloudGuide').classList.remove('jump-ready');}
     if (mode === 'playing' && state.levelData.clouds) {
         updateCloudGuide(state.levelData, cloudUnderPlayer(state.levelData));
     }
@@ -8031,8 +8285,8 @@ function updateHUD() {
     byId('hudLevelTitle').textContent = levelData.theme.title;
     const balance = currentWallet();
     byId('hudCoins').textContent = balance;
-    const ready = balance >= TRANSFORMATION_COST;
-    byId('coinGoal').textContent = levelData.guardian.powered ? '已變身' :
+    const ready = !levelData.lanternRun && balance >= TRANSFORMATION_COST;
+    byId('coinGoal').textContent = levelData.lanternRun ? '夜市金幣' : levelData.guardian.powered ? '已變身' :
         ready ? '變身已就緒' : balance >= GUARDIAN_HINT_COST ? '可換提示' : `${GUARDIAN_HINT_COST} 枚可換提示`;
     byId('coinWallet').classList.toggle('ready', ready || levelData.guardian.powered);
     updateWalletEffects(levelData, ready);
@@ -8046,6 +8300,8 @@ function updateHUD() {
     byId('app').classList.toggle('rift-stage', Boolean(levelData.rift));
     byId('app').classList.toggle('mush-stage', Boolean(levelData.mushroom));
     byId('app').classList.toggle('skate-stage',Boolean(levelData.skate));
+    byId('app').classList.toggle('lantern-stage',levelData.theme.bonus==='lantern');
+    byId('app').classList.toggle('prism-stage',levelData.theme.bonus==='prism');
     byId('app').classList.toggle('canyon-stage',levelIndex===1);
     byId('hudClassroom').hidden = !classroom;
     tracker.classList.toggle('unlocked', answered === levelData.totalQuestions);
@@ -8113,7 +8369,7 @@ function handleQuizAnswer(option, selected) {
         block.hadMistake = true;
         block.retryPending = true;
         sfx.wrong();
-        showQuizFeedback(question, selected, false, level.skate?'讀完解析再試一次，答對就能收下貼紙、繼續滑行。':'再試一次，答對就能解鎖下一朵雲。', '讀完解析，再答一次 ↺');
+        showQuizFeedback(question, selected, false, level.skate?'讀完解析再試一次，答對就能收下貼紙、繼續滑行。':level.theme.bonus==='prism'?'再試一次，答對就能啟動下一艘飛艇。':'再試一次，答對就能解鎖下一朵雲。', '讀完解析，再答一次 ↺');
         return;
     }
     block.answered = true;
@@ -8137,7 +8393,7 @@ function handleQuizAnswer(option, selected) {
         ? block.correct ? '答對了！＋100 分、5 枚金幣' : '訂正成功！'
         : `正確答案是 ${question.answer}`;
     const action = level.candy ? `進入靶場 · ${correct ? CANDY_AMMO_CORRECT : CANDY_AMMO_RETRY} 發糖彈 →`
-        : level.skate ? '收下貼紙，繼續滑行 →' : level.tide ? '繼續自由潛航 →' : level.clouds ? '點亮下一朵雲 →' : level.rift ? '回到平台，準備下一段 →' : '繼續探險 →';
+        : level.skate ? '收下貼紙，繼續滑行 →' : level.tide ? '繼續自由潛航 →' : level.clouds ? (level.theme.bonus==='prism'?'啟動下一艘飛艇 →':'點亮下一朵雲 →') : level.rift ? '回到平台，準備下一段 →' : '繼續探險 →';
     showQuizFeedback(question, selected, correct, message, action);
     updateHUD();
 }
@@ -8210,6 +8466,11 @@ byId('btnQuizContinue').addEventListener('click', () => {
         return;
     }
     if (!block.answered) return;
+    if(level.lanternRun){
+        const safe=level.groundSegments.find(g=>block.x>=g.x&&block.x<g.x+g.w);
+        if(safe && (level.lanternRun.checkpoint?.x ?? -1)<block.x-53)
+            level.lanternRun.checkpoint={x:Math.max(safe.x+9,block.x-53),y:safe.y};
+    }
     block.sceneryFrame = state.frame;
     if (level.rift) {
         level.rift.phase = 'ready';
@@ -8223,9 +8484,13 @@ byId('btnQuizContinue').addEventListener('click', () => {
     }
     if (level.clouds) unlockNextCloud(level, block);
     if (level.unlockFrame === null && level.qBlocks.every(block => block.answered)) {
+        if(level.theme.bonus)level.portal.clearFrame=state.frame;
+        if(level.lanternRun)level.lanternRun.finale=level.lanternRun.tick;
         level.unlockFrame = state.frame;
         level.unlockX = block.sceneryX;
-        const message = level.skate ? '八枚貼紙集齊！自己滑過終點旗 →' : level.tide ? '八枚潮汐符文集齊了！自己游到右側月門找守護者。'
+        const message = level.theme.bonus==='lantern' ? '八盞燈全亮！往右走進傳送門 →'
+            : level.theme.bonus==='prism' ? '八艘飛艇已啟動！跳上終點飛艇，再走進傳送門 →'
+            : level.skate ? '八枚貼紙集齊！自己滑過終點旗 →' : level.tide ? '八枚潮汐符文集齊了！自己游到右側月門找守護者。'
             : level.clouds ? '八題都完成了！等終點雲飄近，再跳過去挑戰守護者。'
             : level.rift ? '題目已完成！留意沿途隕石，跳向守護者。'
             : level.theme.winter ? '窗燈全亮了！沿著雪地星光到傳送門 →'
@@ -8378,7 +8643,7 @@ function showToast(message, success = false) {
 
 function showRespawnToast() {
     const level = state.levelData;
-    showToast(level.clouds ? '回到最近的已完成雲朵，答題進度和金幣都保留！'
+    showToast(level.lanternRun?.checkpoint ? '回到最近點亮的燈台，答題進度和金幣都保留！' : level.clouds ? '回到最近的已完成雲朵，答題進度和金幣都保留！'
         : '回到起點了，答題進度和金幣都保留！');
 }
 
