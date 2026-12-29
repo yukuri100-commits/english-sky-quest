@@ -613,6 +613,7 @@ kbd { border: 1px solid #547383; border-radius: 5px; color: #e7fcff; padding: 1p
 .prism-route .route-orb{background:#97e4f8;color:#23346c}
 .lantern-stage .stage{border-color:#eead8b}
 .prism-stage .stage{border-color:#97e0fc}
+.skycity-route.route-stop{background:#244d68;border-color:#80dddc}.skycity-route .route-orb{background:#a0edd6;color:#1e4f59}.skycity-route.route-stop:hover,.skycity-route.route-stop:focus-visible{background:#326c82}
 </style>
 </head>
 <body>
@@ -706,6 +707,7 @@ kbd { border: 1px solid #547383; border-radius: 5px; color: #e7fcff; padding: 1p
                     <button class="route-stop skate-route" type="button" data-level="11"><span class="route-orb" aria-hidden="true">➟</span><span><strong>週末滑板巡遊</strong><small>坡道滑行・收集貼紙</small></span></button>
                     <button class="route-stop lantern-route" type="button" data-level="12"><span class="route-orb" aria-hidden="true">✦</span><span><strong>13. 星燈夜市</strong><small>穿過風燈・借風跳躍</small></span></button>
                     <button class="route-stop prism-route" type="button" data-level="13"><span class="route-orb" aria-hidden="true">◇</span><span><strong>14. 虹光飛艇港</strong><small>抓準時機・穿越逆風航道</small></span></button>
+                    <button class="route-stop skycity-route" type="button" data-level="14"><span class="route-orb" aria-hidden="true">⤴</span><span><strong>15. 天際樓城</strong><small>飛艇繩索・雙空格對話</small></span></button>
                 </div>
             </div>
         </section>
@@ -8857,7 +8859,7 @@ function showLevelSummary() {
     const stats = state.levelStats[state.levelIndex];
     byId('summaryTitle').textContent = state.levelData.theme.name + '通關！';
     byId('summarySubtitle').textContent = classroom ? '課堂挑戰完成' :
-        hasNextLevel() ? '準備前往下一座浮島。' : `你已完成全部 ${LEVEL_THEMES.length} 關的挑戰！`;
+        hasNextLevel() ? '準備前往下一座浮島。' : '準備前往最後一關：天際樓城！';
     byId('sumCoins').textContent = `${stats.coins} 枚`;
     byId('sumSpentRow').hidden = !stats.spent;
     const transformed = state.levelData.guardian.powered;
@@ -8881,7 +8883,7 @@ function showLevelSummary() {
         ? `這輪已完成 ${corrected} / ${review.questions.length} 組，還有 ${review.remaining.length} 組可再練習。`
         : '本關錯題與加練題已全部答對！';
     const next = byId('btnNextLevel');
-    next.textContent = classroom ? '返回選關 →' : hasNextLevel() ? '前往下一關 →' : '查看最終成績 →';
+    next.textContent = classroom ? '返回選關 →' : hasNextLevel() ? '前往下一關 →' : '前往第15關・天際樓城 →';
     setScreen('summary', reviewButton.hidden ? next : reviewButton);
 }
 
@@ -8896,7 +8898,7 @@ byId('btnNextLevel').addEventListener('click', () => {
         loadLevel(state.levelIndex + 1);
         setScreen('playing');
     } else {
-        showFinalSummary();
+        openSkyCity(false);
     }
 });
 
@@ -8954,9 +8956,19 @@ byId('btnStartGame').addEventListener('click', () => {
     sfx.init();
     resetAdventure('playing');
 });
+function openSkyCity(singleLevel) {
+    if (!singleLevel) {
+        try { sessionStorage.setItem('skyQuest15FullRun', JSON.stringify({stats:state.levelStats, character:state.selectedChar})); } catch {}
+    } else {
+        try { sessionStorage.removeItem('skyQuest15FullRun'); } catch {}
+    }
+    const query = new URLSearchParams({mode:singleLevel?'classroom':'adventure',character:state.selectedChar});
+    location.href = './sky-city.html?' + query.toString();
+}
 document.querySelectorAll('.route-stop').forEach(card => {
     card.addEventListener('click', () => {
         sfx.init();
+        if (Number(card.dataset.level) === 14) { openSkyCity(true); return; }
         resetAdventure('playing', Number(card.dataset.level), true);
     });
 });
