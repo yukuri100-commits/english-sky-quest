@@ -613,7 +613,7 @@ kbd { border: 1px solid #547383; border-radius: 5px; color: #e7fcff; padding: 1p
 .prism-route .route-orb{background:#97e4f8;color:#23346c}
 .lantern-stage .stage{border-color:#eead8b}
 .prism-stage .stage{border-color:#97e0fc}
-.skycity-route.route-stop{background:#244d68;border-color:#80dddc}.skycity-route .route-orb{background:#a0edd6;color:#1e4f59}.skycity-route.route-stop:hover,.skycity-route.route-stop:focus-visible{background:#326c82}
+.skycity-route.route-stop{background:#244d68;border-color:#80dddc}.skycity-route .route-orb{background:#a0edd6;color:#1e4f59}.skycity-route.route-stop:hover,.skycity-route.route-stop:focus-visible{background:#326c82}.rhythm-route.route-stop{background:#5a4169;border-color:#f4c880}.rhythm-route .route-orb{background:#fedc94;color:#613e64}.rhythm-route.route-stop:hover,.rhythm-route.route-stop:focus-visible{background:#79537a}
 </style>
 </head>
 <body>
@@ -708,6 +708,7 @@ kbd { border: 1px solid #547383; border-radius: 5px; color: #e7fcff; padding: 1p
                     <button class="route-stop lantern-route" type="button" data-level="12"><span class="route-orb" aria-hidden="true">✦</span><span><strong>13. 星燈夜市</strong><small>穿過風燈・借風跳躍</small></span></button>
                     <button class="route-stop prism-route" type="button" data-level="13"><span class="route-orb" aria-hidden="true">◇</span><span><strong>14. 虹光飛艇港</strong><small>抓準時機・穿越逆風航道</small></span></button>
                     <button class="route-stop skycity-route" type="button" data-level="14"><span class="route-orb" aria-hidden="true">⤴</span><span><strong>15. 天際樓城</strong><small>飛艇繩索・雙空格對話</small></span></button>
+                    <button class="route-stop skycity-route rhythm-route" type="button" data-level="15"><span class="route-orb" aria-hidden="true">♪</span><span><strong>16. 律動小城</strong><small>3D 城市・英語對話</small></span></button>
                 </div>
             </div>
         </section>
@@ -8859,7 +8860,7 @@ function showLevelSummary() {
     const stats = state.levelStats[state.levelIndex];
     byId('summaryTitle').textContent = state.levelData.theme.name + '通關！';
     byId('summarySubtitle').textContent = classroom ? '課堂挑戰完成' :
-        hasNextLevel() ? '準備前往下一座浮島。' : '準備前往最後一關：天際樓城！';
+        hasNextLevel() ? '準備前往下一座浮島。' : '準備前往第15關：天際樓城！';
     byId('sumCoins').textContent = `${stats.coins} 枚`;
     byId('sumSpentRow').hidden = !stats.spent;
     const transformed = state.levelData.guardian.powered;
@@ -8969,6 +8970,10 @@ document.querySelectorAll('.route-stop').forEach(card => {
     card.addEventListener('click', () => {
         sfx.init();
         if (Number(card.dataset.level) === 14) { openSkyCity(true); return; }
+        if (Number(card.dataset.level) === 15) {
+            try { sessionStorage.removeItem('skyQuest15FullRun'); sessionStorage.removeItem('skyQuest16FullRun'); } catch {}
+            location.href = './rhythm-town/?mode=classroom'; return;
+        }
         resetAdventure('playing', Number(card.dataset.level), true);
     });
 });
