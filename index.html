@@ -7915,7 +7915,7 @@ const container = document.getElementById('canvasContainer');
 // Game state
 const state = {
     mode: 'start', // 'start' | 'playing' | 'quiz' | 'summary' | 'final'
-    selectedChar: 'scout',
+    selectedChar: (()=>{let c=new URLSearchParams(location.search).get('character');try{c=c||sessionStorage.getItem('skyQuestCharacter')}catch{}return ['scout','dragon','ghost_teacher','good_student','galaxy_witch'].includes(c)?c:'scout'})(),
     levelIndex: 0,
     levelData: null,
     cameraX: 0,
@@ -8534,10 +8534,12 @@ function drawCharacterPortrait(card) {
 }
 
 characterCards.forEach(card => {
+    card.setAttribute('aria-pressed',String(card.dataset.char===state.selectedChar));
     drawCharacterPortrait(card);
     characterSprites[card.dataset.char]?.addEventListener('load', () => drawCharacterPortrait(card));
     card.addEventListener('click', () => {
         state.selectedChar = card.dataset.char;
+        try{sessionStorage.setItem('skyQuestCharacter',state.selectedChar)}catch{}
         characterCards.forEach(other => other.setAttribute('aria-pressed', String(other === card)));
         sfx.coin();
     });
@@ -8972,7 +8974,7 @@ document.querySelectorAll('.route-stop').forEach(card => {
         if (Number(card.dataset.level) === 14) { openSkyCity(true); return; }
         if (Number(card.dataset.level) === 15) {
             try { sessionStorage.removeItem('skyQuest15FullRun'); sessionStorage.removeItem('skyQuest16FullRun'); } catch {}
-            location.href = './rhythm-town/?mode=classroom'; return;
+            location.href = './rhythm-town/?' + new URLSearchParams({mode:'classroom', character:state.selectedChar}).toString(); return;
         }
         resetAdventure('playing', Number(card.dataset.level), true);
     });

@@ -1,12 +1,16 @@
 import * as T from './three.module.min.js';
 import {beatTiming,poseTargets,contactSurface} from './visual.js';
+import {COMPANIONS,resolveCompanion,buildCompanion} from './characters.js';
 import {QUESTIONS, QuizProgress} from './quiz.js';
 import {ChaseCamera} from './camera.js';
 import {ManualRunner,bindControls,balloonDisplay} from './manual.js';
 import {path as motionPath,padBase as sharedPadBase,roofs,carrierPoint,dock,stations,stages,TRAMPOLINE,TRAMPOLINES,SLIDE,slideSurface,bounceCompression,zipFlex,slidePosts,STATION_RX,PAD_RX,TRAFFIC_COUNT,trafficX} from './motion.js';
 const S=Math.sin,C=Math.cos,PI=Math.PI,clamp=T.MathUtils.clamp,lerp=T.MathUtils.lerp;
 const el=id=>document.getElementById(id), stage=el('stage');const size=()=>({w:stage.clientWidth||innerWidth,h:stage.clientHeight||innerHeight});
-function returnHome(){try{sessionStorage.removeItem('skyQuest15FullRun');sessionStorage.removeItem('skyQuest16FullRun')}catch{}location.href='../index.html'}
+const selectedCompanion=resolveCompanion(new URLSearchParams(location.search).get('character')||(()=>{try{return sessionStorage.getItem('skyQuestCharacter')}catch{return null}})());
+try{sessionStorage.setItem('skyQuestCharacter',selectedCompanion)}catch{}
+el('selected-companion').textContent=COMPANIONS[selectedCompanion];
+function returnHome(){try{sessionStorage.removeItem('skyQuest15FullRun');sessionStorage.removeItem('skyQuest16FullRun')}catch{}location.href='../index.html?character='+encodeURIComponent(selectedCompanion)}
 function show3DError(){el('intro').classList.add('hidden');el('quiz').classList.add('hidden');el('error').style.display='grid';el('retry3d').onclick=()=>location.reload();el('error-home').onclick=returnHome}
 let renderer;try{renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}catch(e){show3DError()}
 if(renderer){
@@ -154,19 +158,9 @@ const vehicles=[];const glass=mat('#86bbd5',.16,.22);for(let i=0;i<TRAFFIC_COUNT
 // Moving distant toy aircraft.
 const airTraffic=[];function shipModel(parent,col='#bb88bf'){let g=group(parent);ball(g,0,.78,0,2.35,.84,.93,col);ball(g,.11,.82,.75,1.7,.24,.18,'#f8dfb4');box(g,0,-.03,0,1.6,.52,.83,'#ddad8a');for(let j=-1;j<=1;j++)box(g,j*.39,.06,.43,.27,.24,.025,'#72a8c8');box(g,-1.97,.92,0,.8,.28,.19,'#ca7e9b');let rudder=box(g,-1.78,1.46,0,.48,.64,.13,'#fae0c6');rudder.rotation.z=-.4;let prop=group(g,-2.43,.80,0);for(let k=0;k<2;k++){let b=box(prop,0,0,0,.06,.76,.12,'#fff1d2');b.rotation.x=k*PI/2}rotating.push({g:prop,s:7,axis:'x'});return g}
 for(let j=0;j<6;j++){const g=shipModel(world,palette[(j+3)%palette.length]);let dir=j%2?1:-1;g.scale.setScalar(.72+rnd()*.25);g.position.set(-16+j*43,19+(j%2)*3,-4.1);g.rotation.y=dir===1?0:PI;airTraffic.push({g,x:g.position.x,y:g.position.y,dir,phase:j})}
-// Original soft-plush little rabbit, visibly articulated.
-const hero=group(scene);const body=group(hero,0,.55,0),cream='#fce6b9',pink='#ec9b9c',navy='#33415a',coral='#ef677d';
-const belly=ball(body,0,.06,0,.43,.53,.35,'#f6c87f');ball(body,0,.02,.25,.29,.36,.17,'#fff1d0');
-const head=group(body,0,.62,.03);ball(head,0,0,0,.53,.47,.44,cream);
-const earL=group(head,-.27,.29,-.02),earR=group(head,.27,.29,-.02);
-for(const e of [earL,earR]){ball(e,0,.36,0,.15,.47,.13,cream);ball(e,0,.41,.10,.085,.35,.04,pink)}
-earL.rotation.z=.20;earR.rotation.z=-.20;
-const eyes=[];for(const x of [-.18,.18]){let e=ball(head,x,.015,.395,.079,.105,.045,navy);eyes.push(e);ball(head,x-.019,.054,.435,.020,.023,.012,'#fff');ball(head,x*1.69,-.105,.348,.097,.060,.035,'#ed9894')}
-ball(head,0,-.087,.438,.07,.048,.035,'#b76472');line(head,[[-.066,-.145,.426],[0,-.168,.443],[.066,-.145,.426]],'#a85b69',.016);
-const arms=[group(body,-.38,.14,0),group(body,.38,.14,0)];arms.forEach((a,i)=>{ball(a,0,-.15,0,.16,.28,.15,cream);a.rotation.z=i?.29:-.29});
-const feet=[group(hero,-.22,.18,.04),group(hero,.22,.18,.04)];feet.forEach(f=>ball(f,0,0,.055,.19,.17,.27,'#e8a97d'));
-ball(body,0,-.15,-.31,.2,.2,.20,cream);let scarf=tor(body,0,.45,0,.36,coral);scarf.scale.set(.40,.40,.40); // broad collar beneath head
-cyl(body,0,.44,0,.35,.15,coral);const scarfTail=group(body,.25,.43,-.08);box(scarfTail,.14,-.18,0,.25,.52,.07,coral);ball(scarfTail,.14,-.43,0,.12,.07,.05,coral);
+// Render the selected companion, not the prototype rabbit, with the shared locomotion rig.
+const rig=buildCompanion(selectedCompanion,T,{group,ball,box,rounded,cyl,tor,line,mesh,mat,starGeometry},scene);
+const {hero,body,head,earL,earR,arms,feet,scarfTail,eyes,extras}=rig;
 const contactRing=tor(scene,0,0,0,.60,new T.MeshBasicMaterial({color:'#ffe2a0',transparent:true,opacity:.0,depthWrite:false}));contactRing.visible=false;
 const shadowCanvas=document.createElement('canvas');shadowCanvas.width=96;shadowCanvas.height=96;const sc=shadowCanvas.getContext('2d');let sg=sc.createRadialGradient(48,48,4,48,48,47);sg.addColorStop(0,'rgba(36,28,63,.55)');sg.addColorStop(.42,'rgba(36,28,63,.35)');sg.addColorStop(1,'rgba(36,28,63,0)');sc.fillStyle=sg;sc.fillRect(0,0,96,96);const shadowTx=new T.CanvasTexture(shadowCanvas);
 const shadow=mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:shadowTx,transparent:true,opacity:.85,depthWrite:false}),scene,0,0,0,1.28,1.0,1);shadow.rotation.x=-PI/2;shadow.visible=false;
@@ -244,7 +238,7 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last
  let hanging=m.mode==='zip'&&(p.attached||p.phase==='zipPull'||p.phase==='zipShoot');arms[0].rotation.z=hanging?-2.45+.09*S(clock*5):sit?-.22:-.42-.48*S(clock*8)*travel-.40*accent;arms[1].rotation.z=hanging?2.45+.09*S(clock*5):sit?.22:.42+.48*S(clock*8+.5)*travel+.40*accent;
  feet[0].rotation.x=sit?-1.04:.22*S(clock*8)*travel;feet[1].rotation.x=sit?-1.04:-.22*S(clock*8)*travel;feet.forEach((f,i)=>{f.position.z=lerp(f.position.z,sit?.36:.04,k);f.position.y=lerp(f.position.y,sit?.17:.18,k)});
  earL.rotation.z=.20+pose.ear+.07*S(clock*6)*travel;earR.rotation.z=-.20+pose.ear+.07*S(clock*6+2)*travel;earL.rotation.x=-pose.ear*.65;earR.rotation.x=-pose.ear*.65;scarfTail.rotation.z=pose.scarf+.12*S(clock*8)*travel;scarfTail.rotation.x=pose.ear*.5;
- const blink=clock%3.8>.0&&clock%3.8<.11;eyes.forEach(o=>o.scale.y=blink?.026:.105);
+ const blink=clock%3.8>.0&&clock%3.8<.11;eyes.forEach(o=>o.scale.y=blink?.026:.105);if(extras.tail){extras.tail.rotation.y=.15*S(clock*5)*travel;extras.tail.rotation.z=.08*S(clock*6)*travel}if(extras.wings)extras.wings.rotation.y=.14*S(clock*(travel?9:3));
  support=contactSurface({...p,y:hero.position.y},m.mode,roofs,support);shadow.visible=!!support&&support.alpha>.025;contactRing.visible=!!support&&support.ring&&!sit&&support.alpha>.08;
  if(support){let f=.60+.40*clamp(support.alpha);shadow.position.set(support.x,support.y+.018,support.z);shadow.scale.set(support.rx*1.7*f,support.rz*1.7*f,1);shadow.material.opacity=.84*support.alpha;contactRing.position.set(support.x,support.y+.027,support.z);contactRing.scale.setScalar(.56*f);contactRing.material.opacity=.5*support.alpha*(.70+.30*pulse)}
  let d=p.device;transport.position.set(d?.x??p.x,d?d.y:p.y,d?.z??p.z);transport.rotation.z=0;Object.entries(devices).forEach(([k,g])=>g.visible=started&&!!d&&k===m.mode&&(!atStation||['ship','zip','balloon'].includes(k)));let bd=balloonDisplay(runner.seg,p);balloons.position.set(bd.x,bd.y,bd.z);balloons.visible=true;envelope.rotation.z=(p.attached&&m.mode==='balloon'?.04:.018)*S(clock*2);drawGrapple(p);zipPendulum.rotation.z=m.mode==='zip'&&p.attached?.045*S((d?.age||0)*5)*Math.exp(-(d?.age||0)*.12):0;updateCable(d);
@@ -270,6 +264,6 @@ hero.position.set(route[seg].x,route[seg].y+.13,0);previous.copy(hero.position);
 window.addEventListener('resize',()=>{camera.aspect=size().w/size().h;camera.updateProjectionMatrix();renderer.setSize(size().w,size().h);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))});
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();playing=false;controls.clear();show3DError()});
 // Read-only diagnostic endpoint, for test/teacher troubleshooting.
-window.rhythmState=()=>({...runner.snapshot(),routeFinished:runner.finished,finished,playing,started,points,quiz:quiz.snapshot(),review:reviewQuiz.snapshot(),reviewing,framing:chase.safe,traffic:vehicles.map(v=>v.g.position.x)});
+window.rhythmState=()=>({...runner.snapshot(),routeFinished:runner.finished,finished,playing,started,points,companion:selectedCompanion,companionName:COMPANIONS[selectedCompanion],meshCount:hero.children.length,quiz:quiz.snapshot(),review:reviewQuiz.snapshot(),reviewing,framing:chase.safe,traffic:vehicles.map(v=>v.g.position.x)});
 
 }
