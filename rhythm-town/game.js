@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
 import {beatTiming,poseTargets,contactSurface} from './visual.js';
-import {COMPANIONS,resolveCompanion,buildCompanion} from './characters.js';
+import {COMPANIONS,resolveCompanion,buildCompanion} from './characters.js?v=20261230-avatar';
 import {QUESTIONS, QuizProgress} from './quiz.js';
 import {ChaseCamera} from './camera.js';
 import {ManualRunner,bindControls,balloonDisplay} from './manual.js';
@@ -9,8 +9,8 @@ const S=Math.sin,C=Math.cos,PI=Math.PI,clamp=T.MathUtils.clamp,lerp=T.MathUtils.
 const el=id=>document.getElementById(id), stage=el('stage');const size=()=>({w:stage.clientWidth||innerWidth,h:stage.clientHeight||innerHeight});
 const selectedCompanion=resolveCompanion(new URLSearchParams(location.search).get('character')||(()=>{try{return sessionStorage.getItem('skyQuestCharacter')}catch{return null}})());
 try{sessionStorage.setItem('skyQuestCharacter',selectedCompanion)}catch{}
-el('selected-companion').textContent=COMPANIONS[selectedCompanion];
-function returnHome(){try{sessionStorage.removeItem('skyQuest15FullRun');sessionStorage.removeItem('skyQuest16FullRun')}catch{}location.href='../index.html?character='+encodeURIComponent(selectedCompanion)}
+el('selected-companion').textContent=COMPANIONS[selectedCompanion];el('error-companion').textContent='目前探險夥伴：'+COMPANIONS[selectedCompanion];
+function returnHome(){try{sessionStorage.removeItem('skyQuest15FullRun');sessionStorage.removeItem('skyQuest16FullRun')}catch{}location.href='../index.html?'+new URLSearchParams({character:selectedCompanion,v:'20261230-avatar'}).toString()}
 function show3DError(){el('intro').classList.add('hidden');el('quiz').classList.add('hidden');el('error').style.display='grid';el('retry3d').onclick=()=>location.reload();el('error-home').onclick=returnHome}
 let renderer;try{renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}catch(e){show3DError()}
 if(renderer){
