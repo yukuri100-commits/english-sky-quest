@@ -8965,7 +8965,7 @@ function openSkyCity(singleLevel) {
     } else {
         try { sessionStorage.removeItem('skyQuest15FullRun'); } catch {}
     }
-    const query = new URLSearchParams({mode:singleLevel?'classroom':'adventure',character:state.selectedChar,v:'20261230-avatar'});
+    const query = new URLSearchParams({mode:singleLevel?'classroom':'adventure',character:state.selectedChar,v:'20261231-avatar2'});
     location.href = './sky-city.html?' + query.toString();
 }
 document.querySelectorAll('.route-stop').forEach(card => {
@@ -8974,7 +8974,7 @@ document.querySelectorAll('.route-stop').forEach(card => {
         if (Number(card.dataset.level) === 14) { openSkyCity(true); return; }
         if (Number(card.dataset.level) === 15) {
             try { sessionStorage.removeItem('skyQuest15FullRun'); sessionStorage.removeItem('skyQuest16FullRun'); } catch {}
-            location.href = './rhythm-town/?' + new URLSearchParams({mode:'classroom', character:state.selectedChar, v:'20261230-avatar'}).toString(); return;
+            location.href = './rhythm-town/?' + new URLSearchParams({mode:'classroom', character:state.selectedChar, v:'20261231-avatar2'}).toString(); return;
         }
         resetAdventure('playing', Number(card.dataset.level), true);
     });

@@ -24,23 +24,81 @@ export function buildCompanion(id,T,h,scene){
  function starWand(p){line(p,[[0,-.27,.17],[0,.06,.20],[0,.42,.22]],'#e5b565',.032);star(p,0,.46,.22,.16)}
  function book(p,clr='#365eae'){const g=group(p,0,-.22,.24);g.rotation.z=-.22;rounded(g,0,0,0,.42,.34,.11,clr);box(g,0,0,.067,.36,.29,.025,'#f9d797');rounded(g,0,0,.084,.33,.25,.035,clr);star(g,0,0,.11,.08);return g}
  if(id==='dragon'){
-  const orange='#f99728',deep='#df5623',cream='#ffe4a5';
-  ball(body,0,.02,0,.42,.49,.34,orange);ball(body,0,-.04,.28,.32,.37,.14,cream);pack();
-  // Rounded dinosaur cranium, forward-projecting muzzle, open smiling mouth and cheek.
-  ball(head,0,.015,.02,.51,.43,.42,orange);ball(head,0,-.065,.36,.42,.27,.30,orange);
-  ball(head,0,-.23,.36,.34,.13,.24,cream);ball(head,0,-.12,.552,.285,.125,.097,'#50283a');
-  ball(head,0,-.184,.605,.14,.045,.038,'#ed6a78');
-  for(let x of [-.16,-.055,.055,.16]){const t=cone(head,x,-.073,.633,.037,.077,white);t.rotation.z=PI}
-  for(let x of [-.23,.23]){ball(head,x,.13,.355,.133,.165,.098,white);eye(head,x,.132,.44,ink,.081);glint(head,x,.132,.468);ball(head,x*1.37,-.08,.37,.071,.052,.045,'#f5b75b')}
-  for(let x of [-.13,.13])ball(head,x,.04,.63,.041,.032,.025,'#9d4e2a');
-  // Short rounded dorsal plates, never rabbit ears.
-  for(let i=0;i<4;i++){let z=.13-i*.13,y=.37-Math.max(0,i-1)*.045;let sp=cone(head,0,y+.055,z,.095,.18,deep);sp.rotation.x=-.35}
-  limb(orange,orange,orange);for(let f of feet)for(let x of [-.09,0,.09])ball(f,x,-.05,.285,.049,.04,.075,cream);
-  for(let a of arms)for(let x of [-.055,.055])ball(a,x,-.39,.125,.039,.053,.035,cream);
-  const tail=group(body,0,-.14,-.28);extras.tail=tail;
-  line(tail,[[0,0,0],[-.16,-.09,-.27],[-.28,.03,-.52],[-.31,.20,-.69]],orange,.135);
-  ball(tail,-.31,.20,-.69,.09,.10,.11,deep);for(let j=0;j<3;j++){let t=cone(tail,-.10-j*.08,-.01+j*.075,-.16-j*.15,.065,.13,deep);t.rotation.z=-.38}
-  for(let j=0;j<5;j++)for(let x of [-1,1])ball(body,x*(.36-.018*(j%2)),.3-j*.12,.06,.045,.039,.04,'#fbbd56')
+  // Match the original orange, cream and russet adventurer portrait, not a teddy bear.
+  const orange='#f46b08',sunny='#ff9413',deep='#b82b18',cream='#ffce87',dark='#54201e',tongue='#f78c8d';
+  const skin=mat(orange,.6),belly=mat(cream,.66),ridge=mat(deep,.57);
+  // Pear-shaped torso, tall cream bib, compact shoulders with distinct haunches.
+  ball(body,0,-.03,-.035,.37,.48,.34,skin);
+  ball(body,0,-.035,.245,.285,.405,.16,belly);
+  ball(body,0,.33,.085,.27,.22,.26,skin);
+  // Backpack has a distinct boxy form, leather piping, strap, and the original blue star patch.
+  const bag=group(body,0,-.00,-.32);
+  rounded(bag,0,0,-.02,.59,.64,.35,'#96552b');rounded(bag,0,.055,-.208,.48,.46,.10,'#e19a44');
+  rounded(bag,0,-.17,-.25,.35,.17,.08,'#85502e');for(const s of [-1,1]){
+    rounded(bag,s*.29,-.13,-.02,.14,.31,.30,'#d68a36');
+    line(body,[[s*.23,.30,-.21],[s*.24,.29,.12],[s*.28,.075,.26],[s*.24,-.22,.22]],'#9b582d',.052);
+    const patch=group(bag,s*.327,.125,-.06);patch.rotation.y=s*PI/2;rounded(patch,0,0,0,.24,.23,.065,'#214b72');star(patch,0,0,.045,.087,'#8ce9ff');
+  }
+  // Broad skull and long, gently curved T-Rex snout. Lower jaw opens visibly underneath.
+  ball(head,0,.035,-.055,.47,.435,.43,skin);
+  ball(head,0,.13,.285,.39,.259,.40,skin);
+  ball(head,0,.075,.48,.333,.199,.28,skin);
+  // Interior is recessed between upper muzzle and arcuate lower jaw instead of a round surface patch.
+  ball(head,0,-.145,.23,.31,.192,.306,dark);
+  let jaw=ball(head,0,-.291,.36,.332,.111,.345,belly);jaw.rotation.x=-.14;
+  let mouthFloor=ball(head,0,-.214,.381,.294,.052,.290,'#8b2539');mouthFloor.rotation.x=-.12;
+  ball(head,0,-.190,.494,.202,.044,.178,tongue);
+  // Teeth stagger naturally along the curvature, so the smile reads both in front and side views.
+  for(let i=0;i<7;i++){
+    const a=(i-3)*PI/7, x=.31*Math.sin(a),z=.365+.335*Math.cos(a);
+    const upper=cone(head,x,-.060,z,.042,.129,'#fff4d7',PI);upper.rotation.x=.15;
+    const lower=cone(head,x*.94,-.210,z*.98,.036,.088,'#fff4d7');lower.rotation.x=-.13;
+  }
+  for(const s of [-1,1]){
+    const face=group(head,s*.325,.157,.16);face.rotation.y=s*.86;
+    ball(face,0,0,0,.176,.194,.079,'#9b4326');
+    ball(face,0,.01,.041,.151,.171,.065,'#fff8e5');
+    const pupil=eye(face,s*.017,.012,.099,'#552b26',.106);pupil.scale.y=.13;pupil.userData.blinkY=.13;
+    ball(face,-.038,.064,.142,.047,.052,.018,'#fff');
+    ball(face,.053,-.036,.146,.019,.020,.01,'#ffedde');
+    let brow=ball(face,0,.191,-.01,.16,.038,.049,'#a64c23');brow.rotation.z=-s*.15;
+    ball(head,s*.127,.213,.685,.032,.025,.022,'#663624');
+    ball(head,s*.355,-.022,.245,.081,.052,.045,sunny);
+    // Warm ivory flecks on the forehead and cheek; distinctive illustrated highlights.
+    for(const [a,y,r] of [[.53,.29,.026],[.78,.325,.018],[1.04,.21,.019],[1.2,.35,.022]]){
+      ball(head,s*.42*Math.sin(a),y,.02+.37*Math.cos(a),r,r*.8,r*.60,'#ffe2a2');
+    }
+  }
+  // Smooth beveled triangular plates, orange rim and dark russet interior.
+  function plate(p,x,y,z,r,tilt=0){
+    const sh=new T.Shape();sh.moveTo(-.53,-.31);sh.quadraticCurveTo(-.62,.05,-.18,.66);sh.quadraticCurveTo(.05,.93,.22,.61);sh.quadraticCurveTo(.50,.13,.50,-.30);sh.closePath();
+    const geo=new T.ExtrudeGeometry(sh,{depth:.26,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.085,bevelThickness:.07,curveSegments:8});geo.translate(0,0,-.13);
+    const m=mesh(geo,ridge,p,x,y,z,r,r,r);m.rotation.y=PI/2;m.rotation.x=tilt;return m;
+  }
+  for(const [y,z,r,t] of [[.378,.115,.158,.12],[.39,-.075,.19,.12],[.32,-.26,.17,.40],[.20,-.375,.126,.70]])plate(head,0,y,z,r,t);
+  for(let i=0;i<2;i++)plate(body,0,.22-i*.20,-.35,.14,.84);
+  // Rounded-but-real limbs: two small clawed hands and strong hind legs.
+  for(const [i,a] of arms.entries()){
+    a.position.set(i===0?-.32:.32,.10,.10);
+    ball(a,0,-.11,0,.14,.21,.13,skin);ball(a,0,-.24,.07,.133,.113,.15,skin);
+    for(const x of [-.056,.025,.091])ball(a,x,-.28,.18,.033,.042,.054,belly);
+  }
+  for(const [i,f] of feet.entries()){
+    f.position.x=i===0?-.205:.205;ball(f,0,.105,-.029,.185,.245,.185,skin);ball(f,0,-.054,.115,.205,.135,.28,skin);
+    for(const x of [-.112,0,.112])ball(f,x,-.048,.335,.047,.047,.074,belly);
+  }
+  // Tapered upturned tail, smoothly lofted with continuous skin.
+  const tail=group(body,0,-.18,-.265);extras.tail=tail;
+  const tailPath=new T.CatmullRomCurve3([[0,0,0],[-.05,-.11,-.24],[-.13,-.08,-.53],[-.19,.07,-.78],[-.20,.30,-.94],[-.18,.43,-.985]].map(v=>new T.Vector3(...v)));
+  const ts=30,rs=16,pos=[],ix=[];
+  for(let i=0;i<=ts;i++){
+    const u=i/ts,pt=tailPath.getPointAt(u),t=tailPath.getTangentAt(u),n=new T.Vector3(0,1,0).cross(t).normalize(),b=t.clone().cross(n).normalize(),radius=.205*Math.pow(1-u,.84)+.012;
+    for(let j=0;j<=rs;j++){const a=j/rs*PI*2,q=pt.clone().addScaledVector(n,Math.cos(a)*radius).addScaledVector(b,Math.sin(a)*radius);pos.push(q.x,q.y,q.z);if(i<ts&&j<rs){const k=i*(rs+1)+j;ix.push(k,k+1,k+rs+1,k+1,k+rs+2,k+rs+1)}}
+  }
+  const tg=new T.BufferGeometry();tg.setAttribute('position',new T.Float32BufferAttribute(pos,3));tg.setIndex(ix);tg.computeVertexNormals();mesh(tg,new T.MeshStandardMaterial({color:orange,roughness:.6,side:T.DoubleSide}),tail);
+  for(let i=0;i<5;i++){let u=.16+i*.15,q=tailPath.getPointAt(u),r=.14*(1-u)+.045;plate(tail,q.x,q.y+.20*(1-u)+.025,q.z,r,.40+i*.10)}
+  for(const s of [-1,1])for(let j=0;j<6;j++){let y=.18-j*.091;ball(body,s*(.345-.02*(j%2)),y,.065,.027,.026,.026,'#ffc263')}
+  for(const s of [-1,1]){const side=group(body,s*.35,-.22,.15);side.rotation.y=s*.92;star(side,0,0,.012,.041,'#ffe7a2');star(side,-.06,-.09,.018,.027,'#ffdb86');}
  }else if(id==='scout'){
   const blue='#2759b8',dark='#1b2d64',trim='#58cdea';
   ball(body,0,.02,0,.40,.47,.33,dark);rounded(body,0,.15,.13,.70,.46,.40,blue);star(body,0,.17,.36,.15);rounded(body,0,-.22,.09,.57,.14,.32,trim);pack('#a66543');
@@ -50,16 +108,88 @@ export function buildCompanion(id,T,h,scene){
   limb(blue,dark,blue);for(const f of feet){rounded(f,0,-.045,.23,.33,.13,.17,trim);star(f,0,.14,.17,.08,trim)}for(const a of arms){ball(a,0,-.015,.005,.18,.14,.15,trim);rounded(a,0,-.16,.07,.23,.18,.17,blue)}
   starWand(arms[1]);for(let x of [-.16,.17])star(head,x,.29,.32,.055)
  }else if(id==='ghost_teacher'){
-  const blue='#a6caff',light='#d9e8ff',purple='#6c4ab8';
-  // Solid translucent-looking bell hem with scalloped ends; body remains volumetric.
-  ball(body,0,.02,0,.43,.51,.36,blue);ball(body,0,-.22,0,.49,.35,.37,blue);
-  for(let i=0;i<8;i++){let a=i*PI/4;let q=ball(body,Math.cos(a)*.35,-.30,Math.sin(a)*.27,.17,.26,.16,blue);q.rotation.z=Math.cos(a)*.22}
-  ball(head,0,.015,0,.51,.48,.43,light);ball(head,0,.02,.30,.39,.26,.20,'#3d6497');eye(head,-.14,.025,.484,mat(cyan,.25,0,.55));eye(head,.14,.025,.484,mat(cyan,.25,0,.55));
-  cyl(head,0,.47,0,.30,.16,'#304699');let cap=box(head,0,.59,0,.86,.09,.74,'#354b9d');cap.rotation.y=PI/4;line(head,[[0,.63,0],[.43,.62,.04],[.44,.33,.06]],gold,.024);star(head,.44,.30,.07,.10);
-  for(let s of [-1,1]){let b=ball(body,s*.12,.35,.32,.15,.10,.07,purple);b.rotation.z=s*.45}ball(body,0,.35,.38,.065,.065,.04,gold);
-  for(let a of arms){ball(a,0,-.17,0,.15,.25,.15,light);ball(a,0,-.30,.04,.14,.11,.12,blue)}
-  for(let f of feet)ball(f,0,.03,0,.15,.14,.15,blue);
-  book(arms[0]);starWand(arms[1]);for(let x of [-.18,.16])star(body,x,-.13,.343,.08,white);
+  // One continuous flowing constellation cloak, matching the original celestial ghost.
+  const top='#91b9ff',bottom='#6f72da',edge='#62bdfa',navy='#18306b',gold2='#e9a82e';
+  const rows=[
+    [1.03,.012,.01],[.99,.23,.18],[.91,.38,.30],[.76,.465,.385],[.58,.483,.405],[.42,.462,.385],
+    [.24,.415,.345],[.07,.426,.327],[-.13,.49,.352],[-.32,.56,.40],[-.48,.66,.445]
+  ],N=64,positions=[],colors=[],indices=[];
+  const ctop=new T.Color(top),cbottom=new T.Color(bottom);
+  for(let i=0;i<rows.length;i++){
+    const [y,rx,rz]=rows[i];
+    for(let j=0;j<=N;j++){
+      const a=j/N*PI*2,flow=Math.pow(i/(rows.length-1),3.0),scallop=(.50+.50*Math.cos(7*a+.4))*flow;
+      const x=Math.sin(a)*rx*(1+.032*Math.sin(7*a)*flow),z=Math.cos(a)*rz;
+      positions.push(x,y-.135*scallop,z);
+      const c=ctop.clone().lerp(cbottom,Math.pow(i/(rows.length-1),.88));c.lerp(new T.Color(edge),.20*Math.pow(Math.abs(Math.sin(a)),7));colors.push(c.r,c.g,c.b);
+      if(i<rows.length-1&&j<N){const k=i*(N+1)+j;indices.push(k,k+N+1,k+1,k+1,k+N+1,k+N+2)}
+    }
+  }
+  // Cap the bottom so the lifted points never show a hollow missing mesh.
+  let bottomIndex=positions.length/3;positions.push(0,-.50,0);colors.push(cbottom.r,cbottom.g,cbottom.b);
+  for(let j=0;j<N;j++){let k=(rows.length-1)*(N+1)+j;indices.push(k,k+1,bottomIndex)}
+  const robe=new T.BufferGeometry();robe.setAttribute('position',new T.Float32BufferAttribute(positions,3));robe.setAttribute('color',new T.Float32BufferAttribute(colors,3));robe.setIndex(indices);robe.computeVertexNormals();
+  mesh(robe,new T.MeshStandardMaterial({vertexColors:true,roughness:.62,side:T.DoubleSide,emissive:'#3d4c93',emissiveIntensity:.15}),body);
+  // Continuous navy face panel has rounded rectangular silhouette, not a blue spherical helmet.
+  const face=group(head,0,.03,.441);
+  const fp=[],fi=[],rings=10,sectors=64;
+  // Rounded pill-shaped inset is tessellated across its whole curved front.
+  for(let i=0;i<=rings;i++)for(let j=0;j<=sectors;j++){
+    const r=Math.max(.001,i/rings),a=j/sectors*PI*2,co=Math.cos(a),si=Math.sin(a),
+      x=.357*r*Math.sign(co)*Math.pow(Math.abs(co),.60),y=.147*r*Math.sign(si)*Math.pow(Math.abs(si),.60),
+      z=.028*(1-r*r)-.065*(x/.357)**2;
+    fp.push(x,y,z);
+    if(i<rings&&j<sectors){const k=i*(sectors+1)+j;fi.push(k,k+sectors+1,k+1,k+1,k+sectors+1,k+sectors+2)}
+  }
+  const panelGeo=new T.BufferGeometry();panelGeo.setAttribute('position',new T.Float32BufferAttribute(fp,3));panelGeo.setIndex(fi);panelGeo.computeVertexNormals();
+  mesh(panelGeo,mat('#111a3b',.65),face);
+  for(let s of [-1,1]){
+    let e=eye(face,s*.158,.007,.043,mat('#65f9f2',.4,0,.8),.074);e.scale.y=.108;e.userData.blinkY=.108;
+    ball(face,s*.158-.018,.051,.070,.015,.025,.011,'#ddffff');
+  }
+  // Mortarboard angled like an academic cap, embroidered celestial gold border.
+  cyl(head,0,.414,0,.29,.135,navy);cyl(head,0,.358,0,.294,.028,gold2);
+  const cap=group(head,0,.535,-.015);cap.rotation.y=PI/4;cap.rotation.z=.07;
+  rounded(cap,0,0,0,.91,.073,.81,navy);rounded(cap,0,-.037,0,.92,.027,.82,'#dfa832');rounded(cap,0,.032,0,.873,.03,.773,'#24447f');
+  for(const [x,z,r] of [[-.29,.20,.022],[.21,-.26,.030],[.25,.27,.017],[-.06,-.13,.015]]){
+    const q=star(cap,x,.061,z,r,'#ffdc9a');q.rotation.x=-PI/2;
+  }
+  line(cap,[[0,.06,0],[.39,.055,.32],[.46,.02,.36],[.46,-.24,.36]],gold2,.018);ball(cap,0,.072,0,.04,.02,.04,gold2);
+  const tassel=group(cap,.46,-.25,.36);star(tassel,0,0,.01,.085,'#ffd568');
+  // Purple bow tie and gold-edged navy book featuring the crescent moon.
+  for(const s of [-1,1]){const b=ball(body,s*.115,.35,.371,.134,.080,.053,'#7042a5');b.rotation.z=s*.47}ball(body,0,.35,.411,.052,.055,.031,'#bc6fd6');
+  arms[0].position.set(-.36,.14,.10);arms[1].position.set(.36,.14,.10);
+  for(const [i,a] of arms.entries()){const arm=ball(a,0,-.11,.015,.145,.235,.139,i===0?'#8cb8f4':'#9ebff9');arm.rotation.z=i===0?.14:-.14;ball(a,0,-.29,.072,.13,.104,.11,'#b0d3ff')}
+  const bk=group(arms[0],0,-.22,.26);bk.rotation.z=.15;
+  rounded(bk,0,0,0,.47,.42,.12,'#bd8325');rounded(bk,0,0,.075,.416,.374,.025,'#1c397b');
+  rounded(bk,-.225,0,.035,.058,.42,.135,'#16346d');
+  const cres=new T.Shape();cres.absarc(0,0,.114,Math.PI*.30,Math.PI*1.70,false);cres.quadraticCurveTo(-.01,0,.067,.092);
+  mesh(new T.ShapeGeometry(cres,20),new T.MeshStandardMaterial({color:'#88c8fa',emissive:'#70baf5',emissiveIntensity:.20,side:T.DoubleSide}),bk,.015,.0,.101);
+  for(const [x,y] of [[-.13,.11],[.126,.115],[.13,-.12],[-.12,-.11]])star(bk,x,y,.105,.034,'#ffd66d');
+  const wand=group(arms[1],.105,-.10,.17);wand.rotation.z=-.18;
+  line(wand,[[0,-.17,0],[0,.10,.025],[.025,.58,.04]],'#d7a643',.026);
+  const cresRing=tor(wand,0,.49,.04,.083,'#79d8ff',false);cresRing.rotation.z=PI/4;
+  star(wand,.02,.65,.06,.155,'#ffd65c');
+  // Stars and constellation traces follow the curved cloth surface on front, sides and back.
+  function clothPoint(a,y,extra=.004){
+    let i=0;while(i<rows.length-2&&y<rows[i+1][0])i++;
+    const [y0,x0,z0]=rows[i],[y1,x1,z1]=rows[i+1],f=T.MathUtils.clamp((y0-y)/(y0-y1),0,1);
+    return [Math.sin(a)*(T.MathUtils.lerp(x0,x1,f)+extra),y,Math.cos(a)*(T.MathUtils.lerp(z0,z1,f)+extra)];
+  }
+  const constellations=[[[-.91,-.20],[-.53,-.06],[-.18,-.28],[.22,-.17],[.47,-.34]],[[.70,.18],[.98,.04],[1.21,-.16],[1.53,-.02]],[[2.25,-.17],[2.71,.08],[3.06,-.14],[3.55,.14],[3.87,-.13]],[[-2.17,.10],[-1.91,-.09],[-1.62,-.28]]];
+  for(const pts of constellations){
+    for(let i=1;i<pts.length;i++){
+      const [a0,y0]=pts[i-1],[a1,y1]=pts[i],curve=[];
+      for(let j=0;j<=6;j++){const f=j/6;curve.push(clothPoint(T.MathUtils.lerp(a0,a1,f),T.MathUtils.lerp(y0,y1,f),.010))}
+      line(body,curve,'#bfcfff',.005);
+    }
+    for(const [a,y] of pts){const q=clothPoint(a,y,.016),g=group(body,...q);g.rotation.y=a;star(g,0,0,0,.026,'#e0f7ff')}
+  }
+  for(let i=0;i<31;i++){
+    const a=i*2.399963,y=-.39+((i*17)%31)/31*.71;if(Math.abs(Math.sin(a))<.30&&y>.24)continue;
+    const q=clothPoint(a,y,.012);ball(body,...q,.013+i%3*.004,.013+i%3*.004,.015,'#e6f5ff');
+  }
+  // Ghost floats rather than walking on a pair of blue balls. The invisible feet are locomotion anchors only.
  }else if(id==='good_student'){
   const teal='#229a92',dark='#23686c',skin='#ffd2ac',hair='#70402e',boots='#855441';
   ball(body,0,.015,0,.41,.49,.33,teal);rounded(body,0,.03,.20,.58,.60,.27,'#3bb6a3');pack('#bd7348');star(body,-.20,.23,.35,.10);

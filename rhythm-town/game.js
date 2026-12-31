@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
 import {beatTiming,poseTargets,contactSurface} from './visual.js';
-import {COMPANIONS,resolveCompanion,buildCompanion} from './characters.js?v=20261230-avatar';
+import {COMPANIONS,resolveCompanion,buildCompanion} from './characters.js?v=20261231-avatar2';
 import {QUESTIONS, QuizProgress} from './quiz.js';
 import {ChaseCamera} from './camera.js';
 import {ManualRunner,bindControls,balloonDisplay} from './manual.js';
@@ -10,7 +10,7 @@ const el=id=>document.getElementById(id), stage=el('stage');const size=()=>({w:s
 const selectedCompanion=resolveCompanion(new URLSearchParams(location.search).get('character')||(()=>{try{return sessionStorage.getItem('skyQuestCharacter')}catch{return null}})());
 try{sessionStorage.setItem('skyQuestCharacter',selectedCompanion)}catch{}
 el('selected-companion').textContent=COMPANIONS[selectedCompanion];el('error-companion').textContent='目前探險夥伴：'+COMPANIONS[selectedCompanion];
-function returnHome(){try{sessionStorage.removeItem('skyQuest15FullRun');sessionStorage.removeItem('skyQuest16FullRun')}catch{}location.href='../index.html?'+new URLSearchParams({character:selectedCompanion,v:'20261230-avatar'}).toString()}
+function returnHome(){try{sessionStorage.removeItem('skyQuest15FullRun');sessionStorage.removeItem('skyQuest16FullRun')}catch{}location.href='../index.html?'+new URLSearchParams({character:selectedCompanion,v:'20261231-avatar2'}).toString()}
 function show3DError(){el('intro').classList.add('hidden');el('quiz').classList.add('hidden');el('error').style.display='grid';el('retry3d').onclick=()=>location.reload();el('error-home').onclick=returnHome}
 let renderer;try{renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}catch(e){show3DError()}
 if(renderer){
@@ -233,12 +233,12 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last
  if(prevRoot&&dt>.0001&&travel){let sample=hero.position.clone().sub(prevRoot).multiplyScalar(1/dt);sample.clampScalar(-9,9);vel.lerp(sample,1-Math.exp(-dt*8))}else vel.lerp(new T.Vector3(),1-Math.exp(-dt*9));prevRoot=hero.position.clone();
  let targetPose=poseTargets(p,m.mode,vel,!!travel,accent),k=1-Math.exp(-dt*16),lag=1-Math.exp(-dt*6);for(let key of ['sy','sx','sz','lean'])pose[key]=lerp(pose[key],targetPose[key],k);pose.ear=lerp(pose.ear,targetPose.ear,lag);pose.scarf=lerp(pose.scarf,targetPose.scarf,lag);
  let tangent=sit?tangentAt(u):null;let bank=0;if(tangent&&previousTangent){let cross=previousTangent.x*tangent.z-previousTangent.z*tangent.x;bank=clamp(cross/Math.max(.012,dt)*.17,-.24,.24)}pose.bank=lerp(pose.bank,bank,lag);previousTangent=tangent?tangent.clone():null;
- body.position.y=sit?.37:.55;body.scale.set(pose.sx,pose.sy,pose.sz);body.rotation.z=pose.lean;body.rotation.x=sit?-.18:0;head.rotation.z=.045*S(clock*4)+accent*.07-pose.ear*.28;
- hero.rotation.y=sit?Math.atan2(tangent.x,tangent.z):.32*runner.facing+.055*S(clock*2)*travel;hero.rotation.z=p.phase==='fall'?.20*Math.sin(clock*7):sit?pose.bank:m.mode==='zip'&&p.attached?-.08*Math.sin((p.device?.age||0)*5)*travel:0;
+ body.position.y=selectedCompanion==='ghost_teacher'?(sit?.64:.66+.035*S(clock*3)):(sit?.37:.55);body.scale.set(pose.sx,pose.sy,pose.sz);body.rotation.z=pose.lean;body.rotation.x=sit?-.18:0;head.rotation.z=.045*S(clock*4)+accent*.07-pose.ear*.28;
+ hero.rotation.y=sit?Math.atan2(tangent.x,tangent.z):(selectedCompanion==='dragon'?.78:.32)*runner.facing+.055*S(clock*2)*travel;hero.rotation.z=p.phase==='fall'?.20*Math.sin(clock*7):sit?pose.bank:m.mode==='zip'&&p.attached?-.08*Math.sin((p.device?.age||0)*5)*travel:0;
  let hanging=m.mode==='zip'&&(p.attached||p.phase==='zipPull'||p.phase==='zipShoot');arms[0].rotation.z=hanging?-2.45+.09*S(clock*5):sit?-.22:-.42-.48*S(clock*8)*travel-.40*accent;arms[1].rotation.z=hanging?2.45+.09*S(clock*5):sit?.22:.42+.48*S(clock*8+.5)*travel+.40*accent;
  feet[0].rotation.x=sit?-1.04:.22*S(clock*8)*travel;feet[1].rotation.x=sit?-1.04:-.22*S(clock*8)*travel;feet.forEach((f,i)=>{f.position.z=lerp(f.position.z,sit?.36:.04,k);f.position.y=lerp(f.position.y,sit?.17:.18,k)});
  earL.rotation.z=.20+pose.ear+.07*S(clock*6)*travel;earR.rotation.z=-.20+pose.ear+.07*S(clock*6+2)*travel;earL.rotation.x=-pose.ear*.65;earR.rotation.x=-pose.ear*.65;scarfTail.rotation.z=pose.scarf+.12*S(clock*8)*travel;scarfTail.rotation.x=pose.ear*.5;
- const blink=clock%3.8>.0&&clock%3.8<.11;eyes.forEach(o=>o.scale.y=blink?.026:.105);if(extras.tail){extras.tail.rotation.y=.15*S(clock*5)*travel;extras.tail.rotation.z=.08*S(clock*6)*travel}if(extras.wings)extras.wings.rotation.y=.14*S(clock*(travel?9:3));
+ const blink=clock%3.8>.0&&clock%3.8<.11;eyes.forEach(o=>o.scale.y=blink?.026:(o.userData.blinkY||.105));if(extras.tail){extras.tail.rotation.y=.15*S(clock*5)*travel;extras.tail.rotation.z=.08*S(clock*6)*travel}if(extras.wings)extras.wings.rotation.y=.14*S(clock*(travel?9:3));
  support=contactSurface({...p,y:hero.position.y},m.mode,roofs,support);shadow.visible=!!support&&support.alpha>.025;contactRing.visible=!!support&&support.ring&&!sit&&support.alpha>.08;
  if(support){let f=.60+.40*clamp(support.alpha);shadow.position.set(support.x,support.y+.018,support.z);shadow.scale.set(support.rx*1.7*f,support.rz*1.7*f,1);shadow.material.opacity=.84*support.alpha;contactRing.position.set(support.x,support.y+.027,support.z);contactRing.scale.setScalar(.56*f);contactRing.material.opacity=.5*support.alpha*(.70+.30*pulse)}
  let d=p.device;transport.position.set(d?.x??p.x,d?d.y:p.y,d?.z??p.z);transport.rotation.z=0;Object.entries(devices).forEach(([k,g])=>g.visible=started&&!!d&&k===m.mode&&(!atStation||['ship','zip','balloon'].includes(k)));let bd=balloonDisplay(runner.seg,p);balloons.position.set(bd.x,bd.y,bd.z);balloons.visible=true;envelope.rotation.z=(p.attached&&m.mode==='balloon'?.04:.018)*S(clock*2);drawGrapple(p);zipPendulum.rotation.z=m.mode==='zip'&&p.attached?.045*S((d?.age||0)*5)*Math.exp(-(d?.age||0)*.12):0;updateCable(d);
